@@ -13,13 +13,15 @@
 #include "openmm/OpenMMException.h"
 #include "openmm/System.h"
 #include "openmm/MonteCarloBarostat.h"
+#include "openmm/MonteCarloMembraneBarostat.h"
 #include "nvopenmm/MonteCarloBarostat.h"
+#include "nvopenmm/MonteCarloMembraneBarostat.h"
 #include "openmm/HarmonicBondForce.h"
 #include "openmm/HarmonicAngleForce.h"
 #include "openmm/PeriodicTorsionForce.h"
 #include "openmm/CustomExternalForce.h"
 #include "nvopenmm/NonbondedForce.h"
-#include "nvopenmm/internal/MonteCarloBarostatImpl.h"
+#include "nvopenmm/internal/ForceReusingBarostatImpl.h"
 #include <typeinfo>
 #include <algorithm>
 #include <cerrno>
@@ -849,8 +851,15 @@ void CudaIntegrateLangevinMiddleStepKernel::initialize(const OpenMM::System& sys
     int numBarostats = 0;
     for (int i = 0; i < system.getNumForces(); ++i) {
         const auto& f = system.getForce(i);
+        // OpenMM's membrane barostat has the same host-side shape as the isotropic one:
+        // a trial move evaluates energies inside updateContextState() (observed below
+        // through the force count) and an accepted move invalidates the forces, which
+        // ordinaryAfterUpdate() recomputes. Without it here, a membrane System lost the
+        // whole-step graph on every step, not only on barostat steps.
         const bool barostat = typeid(f) == typeid(NvOpenMM::MonteCarloBarostat) ||
-                              typeid(f) == typeid(OpenMM::MonteCarloBarostat);
+                              typeid(f) == typeid(OpenMM::MonteCarloBarostat) ||
+                              typeid(f) == typeid(NvOpenMM::MonteCarloMembraneBarostat) ||
+                              typeid(f) == typeid(OpenMM::MonteCarloMembraneBarostat);
         if (barostat) ++numBarostats;
         // Custom mode and attached cutoff expressions perform host-side parameter
         // and long-range preparation. Keep their ordinary execution path.
@@ -1168,10 +1177,11 @@ bool CudaIntegrateLangevinMiddleStepKernel::executeSteps(OpenMM::ContextImpl& co
     OpenMM::ContextSelector selector(cc);
     auto& cu = static_cast<OpenMM::CudaContext&>(cc);
     const int groups = integrator.getIntegrationForceGroups();
-    const MonteCarloBarostatImpl* fusingBarostat = nullptr;
+    // Either of this plugin's barostats may leave the forces valid after a move.
+    const ForceReusingBarostatImpl* fusingBarostat = nullptr;
     if (wholeHasBarostat)
         for (auto* force : context.getForceImpls())
-            if (auto* barostat = dynamic_cast<const MonteCarloBarostatImpl*>(force))
+            if (auto* barostat = dynamic_cast<const ForceReusingBarostatImpl*>(force))
                 fusingBarostat = barostat;
     bool refreshAfterMove = false;
     auto ordinaryAfterUpdate = [&]() {

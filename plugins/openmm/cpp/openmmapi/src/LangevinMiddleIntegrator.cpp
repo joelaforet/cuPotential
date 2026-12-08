@@ -25,7 +25,7 @@
 #include "openmm/Context.h"
 #include "openmm/OpenMMException.h"
 #include "openmm/internal/ContextImpl.h"
-#include "nvopenmm/internal/MonteCarloBarostatImpl.h"
+#include "nvopenmm/internal/ForceReusingBarostatImpl.h"
 #include <string>
 
 
@@ -97,20 +97,20 @@ void LangevinMiddleIntegrator::loadCheckpoint(std::istream& stream) {
     kernel.getAs<IntegrateLangevinMiddleStepKernel>().loadCheckpoint(stream);
 }
 
-// Our barostat's Metropolis test evaluates the energy at two configurations, and asks
-// for forces alongside (see MonteCarloBarostatImpl::leftForcesValid). One of the two is
+// Our barostats' Metropolis tests evaluate the energy at two configurations, and ask
+// for forces alongside (see ForceReusingBarostatImpl::leftForcesValid). One of the two is
 // always the configuration the context keeps, so on a move step the force buffer is
 // already what this integrator would have recomputed -- a third traversal of the same
 // neighbour structure, ~66 us of it shared, for a result already sitting in the buffer.
 //
 // The pointer is resolved once: getForceImpls() is fixed for a Context's lifetime, and
 // a dynamic_cast per step is a host cost on the step's critical path.
-const MonteCarloBarostatImpl* LangevinMiddleIntegrator::findFusingBarostat(
+const ForceReusingBarostatImpl* LangevinMiddleIntegrator::findFusingBarostat(
         OpenMM::ContextImpl& ctx) {
     if (!barostatResolved) {
         barostatResolved = true;
         for (auto* f : ctx.getForceImpls())
-            if (auto* b = dynamic_cast<const MonteCarloBarostatImpl*>(f)) {
+            if (auto* b = dynamic_cast<const ForceReusingBarostatImpl*>(f)) {
                 fusingBarostat = b;
                 break;
             }
@@ -125,7 +125,7 @@ void LangevinMiddleIntegrator::step(int steps) {
         return;
     for (int i = 0; i < steps; ++i) {
         context->updateContextState();
-        const MonteCarloBarostatImpl* baro = findFusingBarostat(*context);
+        const ForceReusingBarostatImpl* baro = findFusingBarostat(*context);
         if (baro == NULL || !baro->leftForcesValid())
             context->calcForcesAndEnergy(true, false, getIntegrationForceGroups());
         kernel.getAs<IntegrateLangevinMiddleStepKernel>().execute(*context, *this);

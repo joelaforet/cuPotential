@@ -37,9 +37,10 @@ public:
           hasInitializedMolecules(false), numMolecules(0), numAtomSlots(0),
           numSmall(0), numLarge(0) {}
 
-    void initialize(const OpenMM::System& system, const MonteCarloBarostat& barostat);
+    void initialize(const OpenMM::System& system, const OpenMM::Force& barostat);
     void saveState(OpenMM::ContextImpl& context);
     void scaleCoordinates(OpenMM::ContextImpl& context, double scale);
+    void scaleCoordinates(OpenMM::ContextImpl& context, double scaleX, double scaleY, double scaleZ);
     void restoreState(OpenMM::ContextImpl& context);
 
 private:

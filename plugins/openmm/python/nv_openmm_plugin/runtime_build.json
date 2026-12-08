@@ -1,0 +1,18 @@
+{
+  "cuda_min": "13.4",
+  "cuda_max": "13.5",
+  "cufft_min": "12.4",
+  "cufft_max": "12.5",
+  "compact_architectures": [
+    75,
+    80,
+    86,
+    89,
+    90,
+    100,
+    103,
+    120
+  ],
+  "library_sha256": "da4f3a289acc208f08c1fd3212f51de4260a0a3b408a61d63b5a284995f4e966",
+  "plugin_library_sha256": "beaef08aa233fc70cbc3126ccc736eea085fa4be68a3b88553378bf691efe62b"
+}

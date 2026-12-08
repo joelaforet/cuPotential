@@ -12,7 +12,7 @@
 
 namespace NvOpenMM {
 
-class MonteCarloBarostatImpl;   // for the barostat force-fusion hook in step()
+class ForceReusingBarostatImpl;   // for the barostat force-fusion hook in step()
 
 
 
@@ -83,8 +83,8 @@ protected:
 private:
     // Resolved once from ContextImpl::getForceImpls(); NULL when no NV barostat is
     // attached, which is the ordinary NVT case.
-    const MonteCarloBarostatImpl* findFusingBarostat(OpenMM::ContextImpl& ctx);
-    const MonteCarloBarostatImpl* fusingBarostat = nullptr;
+    const ForceReusingBarostatImpl* findFusingBarostat(OpenMM::ContextImpl& ctx);
+    const ForceReusingBarostatImpl* fusingBarostat = nullptr;
     bool barostatResolved = false;
     double temperature, friction;
     int randomNumberSeed;

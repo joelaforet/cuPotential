@@ -160,9 +160,10 @@ public:
      * Initialize the kernel.
      *
      * @param system    the System this kernel will be applied to
-     * @param barostat  the MonteCarloBarostat this kernel is used for
+     * @param barostat  the barostat (MonteCarloBarostat or MonteCarloMembraneBarostat)
+     *                  this kernel is used for
      */
-    virtual void initialize(const OpenMM::System& system, const MonteCarloBarostat& barostat) = 0;
+    virtual void initialize(const OpenMM::System& system, const OpenMM::Force& barostat) = 0;
 
     /**
      * Snapshot everything a rejected move has to undo: positions, velocities,
@@ -180,6 +181,18 @@ public:
      * @param scale    the linear scale factor applied to all three axes
      */
     virtual void scaleCoordinates(OpenMM::ContextImpl& context, double scale) = 0;
+
+    /**
+     * Scale each axis by its own factor, displacing each molecule's centroid and
+     * leaving intramolecular geometry rigid (MonteCarloMembraneBarostat). Calling it
+     * with three equal factors is exactly scaleCoordinates(context, scale).
+     *
+     * @param context  the context to operate on
+     * @param scaleX   linear scale factor for x
+     * @param scaleY   linear scale factor for y
+     * @param scaleZ   linear scale factor for z
+     */
+    virtual void scaleCoordinates(OpenMM::ContextImpl& context, double scaleX, double scaleY, double scaleZ) = 0;
 
     /** Undo a rejected move, restoring the state captured by saveState(). */
     virtual void restoreState(OpenMM::ContextImpl& context) = 0;

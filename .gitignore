@@ -1,0 +1,10 @@
+# Local builds without Docker (pixi run build) -- fork-only file
+.pixi/
+build/
+plugins/openmm/build/
+plugins/openmm/python/nv_openmm_plugin/_nvplugin.so
+plugins/openmm/python/nv_openmm_plugin/lib/
+plugins/openmm/python/nv_openmm_plugin/notices/
+__pycache__/
+# written by the test suite on every run
+docs/observed-errors-and-tolerances.md

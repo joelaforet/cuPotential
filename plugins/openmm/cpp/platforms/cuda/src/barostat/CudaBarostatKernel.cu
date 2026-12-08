@@ -96,7 +96,7 @@ __global__ void cuda_centroids_small(int numSmall, const int* __restrict__ small
                                        const int* __restrict__ moleculeStart,
                                        const int* __restrict__ moleculeAtoms,
                                        const float4* __restrict__ posq,
-                                       float scaleMinusOne,
+                                       float3 scaleMinusOne,   // per axis
                                        float4* __restrict__ delta)
 {
     const int warpsPerBlock = blockDim.x / warpSize;
@@ -123,9 +123,9 @@ __global__ void cuda_centroids_small(int numSmall, const int* __restrict__ small
         }
         if (lane == 0) {
             const float inv = 1.0f / (float)numAtoms;
-            delta[mol] = make_float4(sx * inv * scaleMinusOne,
-                                     sy * inv * scaleMinusOne,
-                                     sz * inv * scaleMinusOne, 0.0f);
+            delta[mol] = make_float4(sx * inv * scaleMinusOne.x,
+                                     sy * inv * scaleMinusOne.y,
+                                     sz * inv * scaleMinusOne.z, 0.0f);
         }
     }
 }
@@ -136,7 +136,7 @@ __global__ void cuda_centroids_large(int numLarge, const int* __restrict__ large
                                        const int* __restrict__ moleculeStart,
                                        const int* __restrict__ moleculeAtoms,
                                        const float4* __restrict__ posq,
-                                       float scaleMinusOne,
+                                       float3 scaleMinusOne,   // per axis
                                        float4* __restrict__ delta)
 {
     __shared__ float3 shared[NV_BAROSTAT_LARGE_BLOCK];   // CUDA built-in; 3 KB
@@ -167,9 +167,9 @@ __global__ void cuda_centroids_large(int numLarge, const int* __restrict__ large
         }
         if (threadIdx.x == 0) {
             const float inv = 1.0f / (float)numAtoms;
-            delta[mol] = make_float4(shared[0].x * inv * scaleMinusOne,
-                                     shared[0].y * inv * scaleMinusOne,
-                                     shared[0].z * inv * scaleMinusOne, 0.0f);
+            delta[mol] = make_float4(shared[0].x * inv * scaleMinusOne.x,
+                                     shared[0].y * inv * scaleMinusOne.y,
+                                     shared[0].z * inv * scaleMinusOne.z, 0.0f);
         }
         __syncthreads();   // shared is reused by the next molecule this block takes
     }
@@ -212,7 +212,7 @@ __global__ void cuda_copy_snapshot(const uint4* __restrict__ src0, uint4* __rest
 }
 
 void CudaApplyMonteCarloBarostatKernel::initialize(const OpenMM::System& system,
-                                                     const MonteCarloBarostat& barostat) {
+                                                     const OpenMM::Force& barostat) {
     if (cc.getUseDoublePrecision())
         throw OpenMM::OpenMMException("MonteCarloBarostat: double precision is not supported; "
                               "use single or mixed precision");
@@ -330,6 +330,13 @@ void CudaApplyMonteCarloBarostatKernel::saveState(OpenMM::ContextImpl& context) 
 }
 
 void CudaApplyMonteCarloBarostatKernel::scaleCoordinates(OpenMM::ContextImpl& context, double scale) {
+    // The isotropic move is the per-axis one with three equal factors: the same
+    // float arithmetic per component, so results are unchanged bit for bit.
+    scaleCoordinates(context, scale, scale, scale);
+}
+
+void CudaApplyMonteCarloBarostatKernel::scaleCoordinates(OpenMM::ContextImpl& context, double scaleX,
+                                                         double scaleY, double scaleZ) {
     OpenMM::ContextSelector selector(cc);
     ensureInitialized(context);
     // The context's flag still describes the force evaluation that came just
@@ -339,7 +346,8 @@ void CudaApplyMonteCarloBarostatKernel::scaleCoordinates(OpenMM::ContextImpl& co
 
     OpenMM::CudaContext& cu = static_cast<OpenMM::CudaContext&>(cc);
     cudaStream_t stream = cu.getCurrentStream();
-    const float scaleMinusOne = (float) scale - 1.0f;
+    const float3 scaleMinusOne = make_float3((float) scaleX - 1.0f, (float) scaleY - 1.0f,
+                                             (float) scaleZ - 1.0f);
 
     const int* const molStart   = dptr<const int>(cu, moleculeStart);
     const int* const molAtoms   = dptr<const int>(cu, moleculeAtoms);

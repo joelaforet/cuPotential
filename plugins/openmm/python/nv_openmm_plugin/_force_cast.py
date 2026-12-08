@@ -20,7 +20,7 @@ def install(mm, nvplugin):
     """
     def promote(force):
         if type(force) is mm.Force:
-            classes = (nvplugin.NonbondedForce, nvplugin.MonteCarloBarostat)
+            classes = (nvplugin.NonbondedForce, nvplugin.MonteCarloBarostat, nvplugin.MonteCarloMembraneBarostat)
         elif type(force) is mm.Integrator:
             classes = (nvplugin.LangevinMiddleIntegrator,)
         else:

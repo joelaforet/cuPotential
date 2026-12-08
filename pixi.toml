@@ -1,0 +1,45 @@
+# Local build of the OpenMM plugin without Docker (Shirts lab fork).
+#
+#   pixi run build            # fetch cupo's prebuilt libraries (NVIDIA release), build the plugin
+#   pixi run test-barostat    # the barostat tests against the freshly built plugin
+#
+# Mirrors the Dockerfile's /opt/openmm (conda-forge OpenMM 8.4.0, swig, CUDA 13.4) and passes it to
+# plugins/openmm/run_build through $OPENMM. cupo's libraries are NVIDIA's prebuilt release (fetch_cupo);
+# MathDx is only needed to build cupo itself, which this does not do.
+# Needs glibc >= 2.38 and a driver supporting CUDA 13.4.
+[workspace]
+name = "cupotential-plugin-dev"
+channels = ["conda-forge"]
+platforms = [{ name = "linux-64-cuda-13-4", platform = "linux-64", cuda = "13.4" }]
+requires-pixi = ">=0.72"
+
+[dependencies]
+python = "3.12.*"
+openmm = "8.4.0.*"
+cuda-version = "13.4.*"
+swig = ">=4.3"
+cmake = ">=3.24"
+make = "*"
+cxx-compiler = "*"
+cuda-nvcc = "*"
+cuda-cudart-dev = "*"
+cuda-driver-dev = "*"
+libcufft-dev = "*"
+cuda-nvrtc-dev = "*"
+libnvjitlink-dev = "13.4.*"   # the release package requires >=13.4,<13.5
+numpy = "*"
+scipy = "*"
+pytest = "*"
+mpmath = "*"
+
+[activation.env]
+# sm_86: Blanca shirts A40s; sm_120: RTX 50-series laptops. Override for other GPUs.
+CUDA_ARCHITECTURES = "86;120"
+CUPO_REPOSITORY = "NVIDIA/cuPotential"
+# The source-tree plugin is dlopen()ed from plugins/openmm/python, whose RUNPATH does not reach this
+# environment's CUDA libraries (the release package's does).
+LD_LIBRARY_PATH = "$CONDA_PREFIX/lib"
+
+[tasks]
+build = { cmd = "OPENMM=$CONDA_PREFIX bash plugins/openmm/run_build" }
+test-barostat = { cmd = "PYTHONPATH=$PIXI_PROJECT_ROOT/plugins/openmm/python python -m pytest -q plugins/openmm/tests/test_nv_barostat.py plugins/openmm/tests/test_barostat_checkpoint.py" }

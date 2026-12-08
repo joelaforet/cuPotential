@@ -260,6 +260,51 @@ def MonteCarloBarostat(pressure, temperature, frequency: int = 25, seed: int = 0
     return barostat
 
 
+def MonteCarloMembraneBarostat(pressure, surfaceTension, temperature, xymode, zmode, frequency: int = 25,
+                               seed: int = 0):
+    """Create the plugin's Monte Carlo membrane barostat; add it yourself.
+
+        system.addForce(nv.MonteCarloMembraneBarostat(
+            1.0*unit.bar, 0.0*unit.bar*unit.nanometer, 300*unit.kelvin,
+            nv.MonteCarloMembraneBarostat.XYIsotropic, nv.MonteCarloMembraneBarostat.ZFixed))
+
+    A drop-in for ``openmm.MonteCarloMembraneBarostat``: same moves (one axis or the
+    XY plane at a time), same acceptance criterion including the surface-tension term,
+    same per-axis move-size adaptation, the same XY and Z modes, and the same three
+    Context parameter names. ``xymode`` and ``zmode`` take this function's constants or
+    OpenMM's (``openmm.MonteCarloMembraneBarostat.XYIsotropic``, ...), which have the same
+    values.
+
+    Executed like this package's MonteCarloBarostat: no discarded kinetic energy, forces
+    fused into the two energy passes (so the plugin's LangevinMiddleIntegrator skips its
+    own evaluation after a move), and atom-parallel per-axis coordinate scaling. With
+    this package's integrator it also runs under the whole-step CUDA graph.
+
+    Accepts plain numbers (bar, bar*nm, Kelvin) or OpenMM quantities. ``seed`` behaves as
+    in ``MonteCarloBarostat``. Adding it alongside a stock MonteCarloMembraneBarostat is
+    rejected at Context creation: they would share the Context parameters.
+    """
+    nv = _load()
+    from openmm import unit as _u
+    barostat = nv.MonteCarloMembraneBarostat(
+        _in(pressure, _u.bar), _in(surfaceTension, _u.bar * _u.nanometer), _in(temperature, _u.kelvin),
+        int(xymode), int(zmode), int(frequency))
+    if seed:
+        barostat.setRandomNumberSeed(int(seed))
+    return barostat
+
+
+# The enum values and Context parameter names, reachable from the factory as from the class.
+MonteCarloMembraneBarostat.XYIsotropic = 0
+MonteCarloMembraneBarostat.XYAnisotropic = 1
+MonteCarloMembraneBarostat.ZFree = 0
+MonteCarloMembraneBarostat.ZFixed = 1
+MonteCarloMembraneBarostat.ConstantVolume = 2
+MonteCarloMembraneBarostat.Pressure = staticmethod(lambda: "MembraneMonteCarloPressure")
+MonteCarloMembraneBarostat.SurfaceTension = staticmethod(lambda: "MembraneMonteCarloSurfaceTension")
+MonteCarloMembraneBarostat.Temperature = staticmethod(lambda: "MembraneMonteCarloTemperature")
+
+
 # Public names map to SWIG classes and factories in the NvOpenMM namespace.
 # Compatibility spelling: both names construct the same class and runtime type.
 _CLASSES = {"NonbondedForce": "NonbondedForce", "CustomNonbondedForce": "NonbondedForce",
@@ -305,7 +350,7 @@ def __dir__():
     return sorted(list(globals()) + list(_CLASSES))
 
 
-__all__ = list(_CLASSES) + ["MonteCarloBarostat", "LangevinMiddleIntegrator"]
+__all__ = list(_CLASSES) + ["MonteCarloBarostat", "MonteCarloMembraneBarostat", "LangevinMiddleIntegrator"]
 
 
 # Load at import, as openmm/__init__.py does for OpenMM's own plugins -- it calls

@@ -14,6 +14,9 @@ def install(nvplugin):
         (nvplugin.LangevinMiddleIntegrator, "getFriction", unit.picosecond**-1),
         (nvplugin.MonteCarloBarostat, "getDefaultPressure", unit.bar),
         (nvplugin.MonteCarloBarostat, "getDefaultTemperature", unit.kelvin),
+        (nvplugin.MonteCarloMembraneBarostat, "getDefaultPressure", unit.bar),
+        (nvplugin.MonteCarloMembraneBarostat, "getDefaultSurfaceTension", unit.bar * unit.nanometer),
+        (nvplugin.MonteCarloMembraneBarostat, "getDefaultTemperature", unit.kelvin),
     ):
         original = getattr(cls, name)
         if getattr(original, "_cupo_unit_return", False):

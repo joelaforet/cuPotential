@@ -23,6 +23,7 @@
 #include "nvopenmm/internal/NonbondedForceImpl.h"
 #include "nvopenmm/Kernels.h"
 #include "nvopenmm/MonteCarloBarostat.h"
+#include "nvopenmm/MonteCarloMembraneBarostat.h"
 #include "lj_tail.hpp"
 #include "openmm/internal/ContextImpl.h"
 #include "openmm/CustomNonbondedForce.h"
@@ -229,6 +230,9 @@ static bool hasBarostat(const OpenMM::System& system) {
             { if (b->getFrequency() > 0) return true; }
         else if (const OpenMM::MonteCarloMembraneBarostat* b =
                 dynamic_cast<const OpenMM::MonteCarloMembraneBarostat*>(&f))
+            { if (b->getFrequency() > 0) return true; }
+        else if (const NvOpenMM::MonteCarloMembraneBarostat* b =
+                dynamic_cast<const NvOpenMM::MonteCarloMembraneBarostat*>(&f))
             { if (b->getFrequency() > 0) return true; }
         else if (const OpenMM::MonteCarloFlexibleBarostat* b =
                 dynamic_cast<const OpenMM::MonteCarloFlexibleBarostat*>(&f))

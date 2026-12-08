@@ -1,8 +1,10 @@
 // SPDX-FileCopyrightText: Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+// SPDX-FileCopyrightText: Copyright (c) 2026 Joseph R. Laforet Jr. (membrane barostat proxy).
 // SPDX-License-Identifier: Apache-2.0
 
 #include "nvopenmm/LangevinMiddleIntegrator.h"
 #include "nvopenmm/MonteCarloBarostat.h"
+#include "nvopenmm/MonteCarloMembraneBarostat.h"
 #include "openmm/OpenMMException.h"
 #include "openmm/serialization/SerializationNode.h"
 #include "openmm/serialization/SerializationProxy.h"
@@ -70,9 +72,44 @@ public:
     }
 };
 
+class MonteCarloMembraneBarostatProxy final : public SerializationProxy {
+public:
+    MonteCarloMembraneBarostatProxy() : SerializationProxy("NvMonteCarloMembraneBarostat") {}
+
+    void serialize(const void* object, SerializationNode& node) const override {
+        const auto& force = *static_cast<const MonteCarloMembraneBarostat*>(object);
+        node.setIntProperty("version", 1)
+            .setDoubleProperty("pressure", force.getDefaultPressure())
+            .setDoubleProperty("surfaceTension", force.getDefaultSurfaceTension())
+            .setDoubleProperty("temperature", force.getDefaultTemperature())
+            .setIntProperty("xymode", (int) force.getXYMode())
+            .setIntProperty("zmode", (int) force.getZMode())
+            .setIntProperty("frequency", force.getFrequency())
+            .setIntProperty("randomNumberSeed", force.getRandomNumberSeed())
+            .setIntProperty("forceGroup", force.getForceGroup())
+            .setStringProperty("name", force.getName());
+    }
+
+    void* deserialize(const SerializationNode& node) const override {
+        if (node.getIntProperty("version") != 1)
+            throw OpenMM::OpenMMException("NvMonteCarloMembraneBarostat: unsupported serialization version");
+        auto force = std::make_unique<MonteCarloMembraneBarostat>(
+            node.getDoubleProperty("pressure"), node.getDoubleProperty("surfaceTension"),
+            node.getDoubleProperty("temperature"),
+            (MonteCarloMembraneBarostat::XYMode) node.getIntProperty("xymode"),
+            (MonteCarloMembraneBarostat::ZMode) node.getIntProperty("zmode"),
+            node.getIntProperty("frequency"));
+        force->setRandomNumberSeed(node.getIntProperty("randomNumberSeed"));
+        force->setForceGroup(node.getIntProperty("forceGroup"));
+        force->setName(node.getStringProperty("name"));
+        return force.release();
+    }
+};
+
 const bool registered = [] {
     SerializationProxy::registerProxy(typeid(LangevinMiddleIntegrator), new LangevinMiddleIntegratorProxy());
     SerializationProxy::registerProxy(typeid(MonteCarloBarostat), new MonteCarloBarostatProxy());
+    SerializationProxy::registerProxy(typeid(MonteCarloMembraneBarostat), new MonteCarloMembraneBarostatProxy());
     return true;
 }();
 }  // namespace

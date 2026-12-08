@@ -36,6 +36,7 @@
 #include "openmm/serialization/XmlSerializer.h"
 #include "nvopenmm/NonbondedForce.h"
 #include "nvopenmm/MonteCarloBarostat.h"
+#include "nvopenmm/MonteCarloMembraneBarostat.h"
 #include "nvopenmm/LangevinMiddleIntegrator.h"
 using namespace OpenMM;
 %}
@@ -563,6 +564,7 @@ public:
 
 // Casts borrow existing objects; their owners retain responsibility for deletion.
 %feature("newobject", "0") MonteCarloBarostat::cast;
+%feature("newobject", "0") MonteCarloMembraneBarostat::cast;
 %feature("newobject", "0") LangevinMiddleIntegrator::cast;
 
 class MonteCarloBarostat : public OpenMM::Force {
@@ -578,6 +580,35 @@ public:
     void setDefaultTemperature(double temp);
     int getFrequency() const;
     void setFrequency(int freq);
+    int getRandomNumberSeed() const;
+    void setRandomNumberSeed(int seed);
+    bool usesPeriodicBoundaryConditions() const;
+};
+
+class MonteCarloMembraneBarostat : public OpenMM::Force {
+public:
+    enum XYMode { XYIsotropic = 0, XYAnisotropic = 1 };
+    enum ZMode { ZFree = 0, ZFixed = 1, ConstantVolume = 2 };
+    static const std::string& Pressure();
+    static const std::string& SurfaceTension();
+    static const std::string& Temperature();
+    MonteCarloMembraneBarostat(double defaultPressure, double defaultSurfaceTension, double defaultTemperature,
+                               MonteCarloMembraneBarostat::XYMode xymode, MonteCarloMembraneBarostat::ZMode zmode,
+                               int frequency=25);
+    static MonteCarloMembraneBarostat* cast(OpenMM::Force& force);
+
+    double getDefaultPressure() const;
+    void setDefaultPressure(double pressure);
+    double getDefaultSurfaceTension() const;
+    void setDefaultSurfaceTension(double surfaceTension);
+    double getDefaultTemperature() const;
+    void setDefaultTemperature(double temp);
+    int getFrequency() const;
+    void setFrequency(int freq);
+    MonteCarloMembraneBarostat::XYMode getXYMode() const;
+    void setXYMode(MonteCarloMembraneBarostat::XYMode mode);
+    MonteCarloMembraneBarostat::ZMode getZMode() const;
+    void setZMode(MonteCarloMembraneBarostat::ZMode mode);
     int getRandomNumberSeed() const;
     void setRandomNumberSeed(int seed);
     bool usesPeriodicBoundaryConditions() const;

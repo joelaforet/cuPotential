@@ -24,6 +24,7 @@
 #define OPENMM_NV_MONTE_CARLO_BAROSTAT_IMPL_H_
 
 #include "nvopenmm/MonteCarloBarostat.h"
+#include "nvopenmm/internal/ForceReusingBarostatImpl.h"
 #include "openmm/internal/ForceImpl.h"
 #include "openmm/Kernel.h"
 #include <map>
@@ -41,7 +42,7 @@ namespace NvOpenMM {
  * adaptive volume scale) lives here on the host; the kernel owns only the
  * device-side save / scale / restore.
  */
-class MonteCarloBarostatImpl : public OpenMM::ForceImpl {
+class MonteCarloBarostatImpl : public ForceReusingBarostatImpl {
 public:
     MonteCarloBarostatImpl(const MonteCarloBarostat& owner);
 
@@ -64,7 +65,7 @@ public:
      * restoreState puts back the initial pass's forces (saveState snapshots
      * getLongForceBuffer for exactly this reason). False on every non-move step.
      */
-    bool leftForcesValid() const { return forcesValid; }
+    bool leftForcesValid() const override { return forcesValid; }
 
     double calcForcesAndEnergy(OpenMM::ContextImpl& context, bool includeForces,
                                bool includeEnergy, int groups) {
