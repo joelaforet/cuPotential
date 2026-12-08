@@ -72,6 +72,22 @@ default would let one with per-step host work run silently wrong. Hence an expli
 
 (Constant-volume numbers were taken with batching off, so they slightly understate the gain.)
 
+## A40 measurement (native Linux, 2026-12-08)
+
+OsmoCoeff HP boxes (water + NaCl + harmonic restraint, `CustomExternalForce`), nv.NonbondedForce +
+nv.LangevinMiddleIntegrator, OpenMM MonteCarloMembraneBarostat every 100 steps, single precision, one A40:
+
+| Atoms | released 0.3.5 (graph off) | this branch (graph on) | gain | nv.MonteCarloBarostat (isotropic, bound) |
+|---|---|---|---|---|
+| 16,358 | 1896 ns/day | 2172 ns/day | +14.6% | 2085 |
+| 32,718 | 1192 | 1279 | +7.3% | 1313 |
+| 40,895 | 995 | 1070 | +7.5% | 1097 |
+| 65,433 | 672 | 690 | +2.7% | 698 |
+| 82,074 | 545 | 559 | +2.5% | 568 |
+
+`test_whole_step_force_coverage.py` and `test_whole_step_npt.py`: 67 passed on the A40. On server GPUs the gain is
+a few percent to ~15% (largest for small systems), not the multi-x seen on the WSL2 laptop.
+
 ## Other observations (not changed here)
 
 - A stock `CustomNonbondedForce` next to `nv.NonbondedForce` faults on the device (`CudaNonbondedKernels.cu:265:
