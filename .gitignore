@@ -8,3 +8,9 @@ plugins/openmm/python/nv_openmm_plugin/notices/
 __pycache__/
 # written by the test suite on every run
 docs/observed-errors-and-tolerances.md
+# copied or written by run_build / write_package_metadata.py
+plugins/openmm/python/nv_openmm_plugin/nvplugin.py
+plugins/openmm/python/nv_openmm_plugin/runtime_build.json
+plugins/openmm/runtime-requirements.txt
+plugins/openmm/cpp/swig/nvplugin.py
+plugins/openmm/cpp/swig/_nvplugin.so

@@ -1,5 +1,0 @@
-nvidia-cuda-runtime>=13.4,<13.5
-nvidia-cufft>=12.4,<12.5
-nvidia-nvjitlink>=13.4,<13.5
-nvidia-cuda-nvrtc>=13.4,<13.5
-openmm[cuda13]>=8.4,<8.5
