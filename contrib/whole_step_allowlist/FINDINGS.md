@@ -56,6 +56,12 @@ default would let one with per-step host work run silently wrong. Hence an expli
 
 ## Speed (graph off -> on, 21,384-atom water box, plugin integrator)
 
+> **Laptop/WSL2 numbers -- likely overstated; re-measure on native Linux before quoting.** WSL2's GPU
+> paravirtualization makes kernel launches expensive, which inflates anything that removes launches. On a
+> Blanca A40 (native Linux), cuPotential's integrator + whole-step graph contributes x1.15-1.5 on top of its
+> nonbonded force (21k-99k-atom water, single/mixed precision), against 3-4x on this laptop. Expect the gains
+> below to shrink toward that range on server GPUs; the correctness results above are unaffected.
+
 | System adds | graph off | graph on | |
 |---|---|---|---|
 | CMAPTorsionForce (CHARMM) | 404 | 1121 ns/day | 2.8x |
