@@ -38,7 +38,7 @@ CUDA_ARCHITECTURES = "86;120"
 CUPO_REPOSITORY = "NVIDIA/cuPotential"
 # The source-tree plugin is dlopen()ed from plugins/openmm/python, whose RUNPATH does not reach this
 # environment's CUDA libraries (the release package's does).
-LD_LIBRARY_PATH = "$CONDA_PREFIX/lib"
+LD_LIBRARY_PATH = "$CONDA_PREFIX/lib:$LD_LIBRARY_PATH"   # prepend: keep e.g. the driver path apptainer --nv injects
 
 [tasks]
 build = { cmd = "OPENMM=$CONDA_PREFIX bash plugins/openmm/run_build" }
