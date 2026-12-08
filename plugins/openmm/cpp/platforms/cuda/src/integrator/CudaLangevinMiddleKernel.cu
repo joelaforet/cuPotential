@@ -13,6 +13,16 @@
 #include "openmm/OpenMMException.h"
 #include "openmm/System.h"
 #include "openmm/MonteCarloBarostat.h"
+#include "openmm/MonteCarloAnisotropicBarostat.h"
+#include "openmm/MonteCarloMembraneBarostat.h"
+#include "openmm/CMAPTorsionForce.h"
+#include "openmm/CustomAngleForce.h"
+#include "openmm/CustomBondForce.h"
+#include "openmm/CustomCentroidBondForce.h"
+#include "openmm/CustomCompoundBondForce.h"
+#include "openmm/CustomHbondForce.h"
+#include "openmm/CustomTorsionForce.h"
+#include "openmm/RBTorsionForce.h"
 #include "nvopenmm/MonteCarloBarostat.h"
 #include "openmm/HarmonicBondForce.h"
 #include "openmm/HarmonicAngleForce.h"
@@ -849,9 +859,36 @@ void CudaIntegrateLangevinMiddleStepKernel::initialize(const OpenMM::System& sys
     int numBarostats = 0;
     for (int i = 0; i < system.getNumForces(); ++i) {
         const auto& f = system.getForce(i);
+        // Monte Carlo barostats: a move evaluates energies inside updateContextState()
+        // (seen below through the force count) and an accepted move invalidates the
+        // forces, which the ordinary path recomputes. The membrane and anisotropic
+        // barostats have exactly the isotropic one's host-side shape.
         const bool barostat = typeid(f) == typeid(NvOpenMM::MonteCarloBarostat) ||
-                              typeid(f) == typeid(OpenMM::MonteCarloBarostat);
+                              typeid(f) == typeid(OpenMM::MonteCarloBarostat) ||
+                              typeid(f) == typeid(OpenMM::MonteCarloMembraneBarostat) ||
+                              typeid(f) == typeid(OpenMM::MonteCarloAnisotropicBarostat);
         if (barostat) ++numBarostats;
+        // Stock forces whose execute() does no per-step host work: the bonded ones
+        // run in OpenMM's shared BondedUtilities kernel (their execute() returns 0;
+        // globals upload only when changed, i.e. between step() calls), and
+        // CustomCentroidBond/CustomHbond launch fixed device kernels with no
+        // downloads. Periodic ones capture the box by value: wholeBoxDependent below.
+        // NOT eligible: forces using OpenMM's cutoff neighbour list (CustomNonbonded,
+        // GBSAOBC, CustomGB, CustomManyParticle, GayBerne: host-side size checks and
+        // retries), and forces doing host math or inner Contexts per step (RMSD,
+        // OrientationRestraint, CustomCV, ATM, ConstantPotential, CustomVolume).
+        const bool stockGraphSafe = typeid(f) == typeid(OpenMM::HarmonicBondForce) ||
+                                    typeid(f) == typeid(OpenMM::HarmonicAngleForce) ||
+                                    typeid(f) == typeid(OpenMM::PeriodicTorsionForce) ||
+                                    typeid(f) == typeid(OpenMM::RBTorsionForce) ||
+                                    typeid(f) == typeid(OpenMM::CMAPTorsionForce) ||
+                                    typeid(f) == typeid(OpenMM::CustomBondForce) ||
+                                    typeid(f) == typeid(OpenMM::CustomAngleForce) ||
+                                    typeid(f) == typeid(OpenMM::CustomTorsionForce) ||
+                                    typeid(f) == typeid(OpenMM::CustomCompoundBondForce) ||
+                                    typeid(f) == typeid(OpenMM::CustomCentroidBondForce) ||
+                                    typeid(f) == typeid(OpenMM::CustomHbondForce) ||
+                                    typeid(f) == typeid(OpenMM::CustomExternalForce);
         // Custom mode and attached cutoff expressions perform host-side parameter
         // and long-range preparation. Keep their ordinary execution path.
         if (typeid(f) == typeid(NvOpenMM::NonbondedForce)) {
@@ -864,10 +901,7 @@ void CudaIntegrateLangevinMiddleStepKernel::initialize(const OpenMM::System& sys
         if (typeid(f) != typeid(NvOpenMM::NonbondedForce) && f.usesPeriodicBoundaryConditions())
             wholeBoxDependent = true;
         wholeEnabled = wholeEnabled && (typeid(f) == typeid(NvOpenMM::NonbondedForce) ||
-            typeid(f) == typeid(OpenMM::HarmonicBondForce) ||
-            typeid(f) == typeid(OpenMM::HarmonicAngleForce) ||
-            typeid(f) == typeid(OpenMM::PeriodicTorsionForce) ||
-            typeid(f) == typeid(OpenMM::CustomExternalForce) || barostat);
+            stockGraphSafe || barostat);
     }
     wholeHasBarostat = numBarostats != 0;
     wholeEnabled = wholeEnabled && numBarostats <= 1;
