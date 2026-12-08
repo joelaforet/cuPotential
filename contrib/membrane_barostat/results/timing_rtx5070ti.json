@@ -1,0 +1,141 @@
+{
+  "settings": {
+    "sides": [
+      4.0,
+      6.0,
+      8.0
+    ],
+    "frequency": 100,
+    "min_seconds": 15.0,
+    "repeats": 2,
+    "variants": [
+      "stock-eager",
+      "stock-graph",
+      "nv-membrane",
+      "nv-isotropic"
+    ],
+    "out": "../membrane_timing_laptop.json"
+  },
+  "rows": [
+    {
+      "side_nm": 4.0,
+      "n_atoms": 6282,
+      "variant": "stock-eager",
+      "ns_per_day": [
+        963.0912293326559,
+        893.3112568654485
+      ],
+      "graph_replays": 0
+    },
+    {
+      "side_nm": 4.0,
+      "n_atoms": 6282,
+      "variant": "stock-graph",
+      "ns_per_day": [
+        3506.4872758355004,
+        3501.4824307058684
+      ],
+      "graph_replays": 607499
+    },
+    {
+      "side_nm": 4.0,
+      "n_atoms": 6282,
+      "variant": "nv-membrane",
+      "ns_per_day": [
+        3627.969259022659,
+        3615.992653339872
+      ],
+      "graph_replays": 621266
+    },
+    {
+      "side_nm": 4.0,
+      "n_atoms": 6282,
+      "variant": "nv-isotropic",
+      "ns_per_day": [
+        3625.5116522804465,
+        3561.5195543162004
+      ],
+      "graph_replays": 617346
+    },
+    {
+      "side_nm": 6.0,
+      "n_atoms": 21384,
+      "variant": "stock-eager",
+      "ns_per_day": [
+        861.8220983902734,
+        864.8185271809748
+      ],
+      "graph_replays": 0
+    },
+    {
+      "side_nm": 6.0,
+      "n_atoms": 21384,
+      "variant": "stock-graph",
+      "ns_per_day": [
+        1799.0728644994338,
+        1782.9377733878096
+      ],
+      "graph_replays": 314607
+    },
+    {
+      "side_nm": 6.0,
+      "n_atoms": 21384,
+      "variant": "nv-membrane",
+      "ns_per_day": [
+        1832.942363427762,
+        1835.7956198051988
+      ],
+      "graph_replays": 317466
+    },
+    {
+      "side_nm": 6.0,
+      "n_atoms": 21384,
+      "variant": "nv-isotropic",
+      "ns_per_day": [
+        1837.385210732046,
+        1835.568466730292
+      ],
+      "graph_replays": 317466
+    },
+    {
+      "side_nm": 8.0,
+      "n_atoms": 50442,
+      "variant": "stock-eager",
+      "ns_per_day": [
+        591.8534617957504,
+        596.0355937802315
+      ],
+      "graph_replays": 0
+    },
+    {
+      "side_nm": 8.0,
+      "n_atoms": 50442,
+      "variant": "stock-graph",
+      "ns_per_day": [
+        902.2536610601898,
+        898.4026299257216
+      ],
+      "graph_replays": 160245
+    },
+    {
+      "side_nm": 8.0,
+      "n_atoms": 50442,
+      "variant": "nv-membrane",
+      "ns_per_day": [
+        909.1185823726157,
+        903.651856827535
+      ],
+      "graph_replays": 160666
+    },
+    {
+      "side_nm": 8.0,
+      "n_atoms": 50442,
+      "variant": "nv-isotropic",
+      "ns_per_day": [
+        911.6090491220415,
+        906.8509816795853
+      ],
+      "graph_replays": 160666
+    }
+  ]
+}

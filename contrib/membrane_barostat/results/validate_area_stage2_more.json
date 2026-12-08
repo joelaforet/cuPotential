@@ -1,0 +1,239 @@
+{
+  "settings": {
+    "arms": [
+      "nv-graph",
+      "nv-membrane"
+    ],
+    "replicates": 8,
+    "first_rep": 4,
+    "side_nm": 4.0,
+    "equil_ps": 100.0,
+    "prod_ps": 1000.0,
+    "sample_ps": 0.5,
+    "out": "../validate_area_stage2_more.json"
+  },
+  "rows": [
+    {
+      "arm": "nv-graph",
+      "rep": 4,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.910052261922617,
+      "sem_area_nm2": 0.006204287942426018,
+      "sd_area_nm2": 0.09626825235581468,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2390.418118400342,
+      "graph_replays": 525947
+    },
+    {
+      "arm": "nv-graph",
+      "rep": 5,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.905085675404365,
+      "sem_area_nm2": 0.007756319198825363,
+      "sd_area_nm2": 0.09672619812956061,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2411.476608643629,
+      "graph_replays": 525947
+    },
+    {
+      "arm": "nv-graph",
+      "rep": 6,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.916656245594918,
+      "sem_area_nm2": 0.005872144404337495,
+      "sd_area_nm2": 0.09576949480490578,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2364.4436560966055,
+      "graph_replays": 525947
+    },
+    {
+      "arm": "nv-graph",
+      "rep": 7,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.91512496666528,
+      "sem_area_nm2": 0.005515844629392446,
+      "sd_area_nm2": 0.09670337559397531,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2385.4725326419493,
+      "graph_replays": 525947
+    },
+    {
+      "arm": "nv-graph",
+      "rep": 8,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.907644010078078,
+      "sem_area_nm2": 0.004026554435319099,
+      "sd_area_nm2": 0.09664977364760692,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2398.937243679671,
+      "graph_replays": 525947
+    },
+    {
+      "arm": "nv-graph",
+      "rep": 9,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.904884022495407,
+      "sem_area_nm2": 0.003664864551127678,
+      "sd_area_nm2": 0.0983518392956321,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2455.8399280504964,
+      "graph_replays": 525947
+    },
+    {
+      "arm": "nv-graph",
+      "rep": 10,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.912663400256982,
+      "sem_area_nm2": 0.002763206858798916,
+      "sd_area_nm2": 0.0928810776387511,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2446.3927055302497,
+      "graph_replays": 525947
+    },
+    {
+      "arm": "nv-graph",
+      "rep": 11,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.915429008906857,
+      "sem_area_nm2": 0.0050419858759054945,
+      "sd_area_nm2": 0.09772668084084389,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2449.3106277620695,
+      "graph_replays": 525947
+    },
+    {
+      "arm": "nv-membrane",
+      "rep": 4,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.91552235314452,
+      "sem_area_nm2": 0.005070636499918911,
+      "sd_area_nm2": 0.09786634436909417,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2561.9328833982463,
+      "graph_replays": 505950
+    },
+    {
+      "arm": "nv-membrane",
+      "rep": 5,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.913396404606756,
+      "sem_area_nm2": 0.0048936548743413015,
+      "sd_area_nm2": 0.09701747429948838,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2576.9273686015567,
+      "graph_replays": 505950
+    },
+    {
+      "arm": "nv-membrane",
+      "rep": 6,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.913860340621683,
+      "sem_area_nm2": 0.004831399436064661,
+      "sd_area_nm2": 0.10031316358819443,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2561.7631660238476,
+      "graph_replays": 505950
+    },
+    {
+      "arm": "nv-membrane",
+      "rep": 7,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.901785450856137,
+      "sem_area_nm2": 0.006794167229270125,
+      "sd_area_nm2": 0.10049049983397652,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2560.5609648131176,
+      "graph_replays": 505950
+    },
+    {
+      "arm": "nv-membrane",
+      "rep": 8,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.912211383444392,
+      "sem_area_nm2": 0.004322442982448479,
+      "sd_area_nm2": 0.09838772529910139,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2553.93701497236,
+      "graph_replays": 505950
+    },
+    {
+      "arm": "nv-membrane",
+      "rep": 9,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.91525526221953,
+      "sem_area_nm2": 0.004135073152648663,
+      "sd_area_nm2": 0.10073254755415234,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2555.76377852448,
+      "graph_replays": 505950
+    },
+    {
+      "arm": "nv-membrane",
+      "rep": 10,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.899741238016231,
+      "sem_area_nm2": 0.004261723315929952,
+      "sd_area_nm2": 0.09494364310317481,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2546.477856937704,
+      "graph_replays": 505950
+    },
+    {
+      "arm": "nv-membrane",
+      "rep": 11,
+      "n_atoms": 6282,
+      "mean_area_nm2": 15.919185080433365,
+      "sem_area_nm2": 0.0039059537644624246,
+      "sd_area_nm2": 0.0955250042657369,
+      "lz_min": 4.0,
+      "lz_max": 4.0,
+      "ns_per_day": 2565.3231101376077,
+      "graph_replays": 505950
+    }
+  ],
+  "summary": {
+    "nv-graph": {
+      "mean": 15.910942448915563,
+      "sem": 0.0016685658918860506,
+      "reps": [
+        15.910052261922617,
+        15.905085675404365,
+        15.916656245594918,
+        15.91512496666528,
+        15.907644010078078,
+        15.904884022495407,
+        15.912663400256982,
+        15.915429008906857
+      ]
+    },
+    "nv-membrane": {
+      "mean": 15.911369689167827,
+      "sem": 0.002433106869927686,
+      "reps": [
+        15.91552235314452,
+        15.913396404606756,
+        15.913860340621683,
+        15.901785450856137,
+        15.912211383444392,
+        15.91525526221953,
+        15.899741238016231,
+        15.919185080433365
+      ]
+    }
+  }
+}

@@ -1,6 +1,7 @@
 # Membrane barostat for the cuPotential OpenMM plugin: design note
 
-Shirts lab fork, branch `membrane-barostat`. Status: draft for review, before implementation.
+Fork branch `membrane-barostat`. Status: both stages implemented and validated on an RTX 5070 Ti Laptop GPU
+(2026-12-07); see "Results" at the end. Open for review.
 
 ## Problem
 
@@ -82,3 +83,35 @@ flip a decision.
 4. Existing tests (`test_nv_barostat.py`, `test_barostat_checkpoint.py`, whole-step graph tests) still pass,
    and the isotropic barostat is bitwise unchanged.
 5. Speed: `timing.py` variants for stock membrane (eager), stock membrane (Stage 1), nv membrane (Stage 2).
+
+## Results (2026-12-07, RTX 5070 Ti Laptop GPU, mixed/single precision, TIP3P water)
+
+### Correctness
+
+`validate_area.py`, 4.0 nm water box, XYIsotropic + ZFixed, 1 bar, 300 K, barostat every 25 steps, 100 ps
+equilibration + 1 ns production per replicate:
+
+| Arm | Replicates | Mean area (nm^2) | vs stock OpenMM | Area SD | ns/day |
+|---|---|---|---|---|---|
+| stock OpenMM (PME, integrator, membrane barostat) | 4 | 15.9145 +/- 0.0033 | | 0.098 | 536 |
+| plugin + OpenMM membrane barostat, graph off (before) | 4 | 15.9150 +/- 0.0026 | +0.13 sigma | 0.097 | 873 |
+| plugin + OpenMM membrane barostat, graph on (stage 1) | 12 | 15.9121 +/- 0.0012 | -0.68 sigma | 0.097 | 2417 |
+| plugin + nv.MonteCarloMembraneBarostat (stage 2) | 12 | 15.9137 +/- 0.0019 | -0.21 sigma | 0.098 | 2558 |
+
+All pairs agree within 0.7 sigma (largest difference 0.015% of the area); Lz stayed exactly 4.000000 nm in every
+run. Tests: `test_nv_membrane_barostat.py` 10/10; NVIDIA's barostat, barostat-checkpoint, whole-step graph/NPT,
+integrator and fused-integrator tests pass. `test_force_serialization.py::test_roundtrip_preserves_live_energies_
+forces_and_molecule_groups` fails intermittently on this GPU with and without these changes (release 0.3.5 binary:
+10/28 failures; this branch: 6/28), force mismatches ~4e-5 against atol 1e-5; unrelated to barostats.
+
+### Speed (`timing.py`, barostat every 100 steps, nv integrator with COM removal every step)
+
+| Atoms | stock, graph off | stage 1 | stage 2 | nv isotropic (ceiling) |
+|---|---|---|---|---|
+| 6,282 | 928 | 3504 (3.8x) | 3622 (3.9x) | 3594 |
+| 21,384 | 863 | 1791 (2.1x) | 1834 (2.1x) | 1836 |
+| 50,442 | 594 | 900 (1.5x) | 906 (1.5x) | 909 |
+
+Stage 2 reaches the isotropic barostat's speed. Stage 1 alone recovers 97-99% of it: the cost was the
+whole-step graph being disabled, not the barostat's own work. Stage 2 adds 1-3% at frequency 100 (about 6% at
+frequency 25).
